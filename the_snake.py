@@ -175,8 +175,8 @@ class Snake(GameObject):
 
     def get_head_position(self):
         """Возвращает координаты головы змейки."""
-        return self.positions[0]
-    
+        return self.positions[0]   
+
     def get_body(self):
         """Возвращает координаты тела змейки."""
         return self.positions[1:]
