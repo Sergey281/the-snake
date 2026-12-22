@@ -24,6 +24,15 @@ SNAKE_COLOR = (0, 255, 0)
 ROCK_COLOR = (110, 110, 110)
 TEXT_COLOR = (255, 255, 255)
 
+# Положение счёта на экране.
+SCORE_POSITION = (10, 10)
+
+# Положение элементов экрана окончания игры.
+GAME_OVER_TITLE_Y = 170
+GAME_OVER_SCORE_Y = 230
+GAME_OVER_RESTART_Y = 290
+GAME_OVER_EXIT_Y = 330
+
 SPEED = 10
 
 pygame.init()
@@ -69,16 +78,15 @@ class GameObject:
 
     def draw(self):
         """Отрисовывает игровой объект."""
-        pass
 
 
 class Apple(GameObject):
     """Класс яблока."""
 
-    def __init__(self):
-        """Создаёт яблоко."""
+    def __init__(self, occupied_positions):
+        """Создаёт яблоко в свободной ячейке."""
         super().__init__(body_color=APPLE_COLOR)
-        self.randomize_position([])
+        self.randomize_position(occupied_positions)
 
     def randomize_position(self, occupied_positions):
         """Перемещает яблоко в свободную ячейку."""
@@ -101,10 +109,10 @@ class Apple(GameObject):
 class Rock(GameObject):
     """Класс препятствия в виде камня."""
 
-    def __init__(self):
-        """Создаёт камень."""
+    def __init__(self, occupied_positions):
+        """Создаёт камень в свободной ячейке."""
         super().__init__(body_color=ROCK_COLOR)
-        self.randomize_position([])
+        self.randomize_position(occupied_positions)
 
     def randomize_position(self, occupied_positions):
         """Перемещает камень в свободную ячейку."""
@@ -168,14 +176,9 @@ class Snake(GameObject):
     def get_head_position(self):
         """Возвращает координаты головы змейки."""
         return self.positions[0]
-
     def get_body(self):
         """Возвращает координаты тела змейки."""
         return self.positions[1:]
-
-    def check_collision(self):
-        """Проверяет столкновение змейки с собственным телом."""
-        return self.get_head_position() in self.get_body()
 
     def draw(self):
         """Отрисовывает все сегменты змейки."""
@@ -214,7 +217,7 @@ def draw_score(score):
     score_text = small_font.render(
         f'Счёт: {score}', True, TEXT_COLOR
     )
-    screen.blit(score_text, (10, 10))
+    screen.blit(score_text, SCORE_POSITION)
 
 
 def game_over_screen(score):
@@ -222,10 +225,14 @@ def game_over_screen(score):
     screen.fill(BOARD_BACKGROUND_COLOR)
 
     texts = [
-        (font, 'ИГРА ОКОНЧЕНА', APPLE_COLOR, 170),
-        (small_font, f'Ваш результат: {score}', TEXT_COLOR, 230),
-        (small_font, 'R - новая игра', TEXT_COLOR, 290),
-        (small_font, 'ESC - выход', TEXT_COLOR, 330)
+        (font, 'ИГРА ОКОНЧЕНА', APPLE_COLOR,
+         GAME_OVER_TITLE_Y),
+        (small_font, f'Ваш результат: {score}', TEXT_COLOR,
+         GAME_OVER_SCORE_Y),
+        (small_font, 'R - новая игра', TEXT_COLOR,
+         GAME_OVER_RESTART_Y),
+        (small_font, 'ESC - выход', TEXT_COLOR,
+         GAME_OVER_EXIT_Y)
     ]
 
     for current_font, message, color, y in texts:
@@ -259,15 +266,17 @@ def handle_game_over_events():
 
 
 def update_game(snake, apple, rock, score):
-    """Обновляет игровое состояние и возвращает новый счёт."""
+    """Обновляет игровое состояние и проверяет столкновения."""
     snake.update_direction()
     snake.move()
 
-    if snake.check_collision():
+    # Проверка столкновения змейки с собственным телом.
+    if snake.get_head_position() in snake.get_body():
         return score, True
 
     head = snake.get_head_position()
 
+    # Столкновение с яблоком.
     if head == apple.position:
         snake.length += 1
         score += 1
@@ -275,6 +284,7 @@ def update_game(snake, apple, rock, score):
             snake.positions + [rock.position]
         )
 
+    # Столкновение с камнем.
     if head == rock.position:
         snake.reset()
         rock.randomize_position(
@@ -300,10 +310,9 @@ def draw_game(snake, apple, rock, score):
 def create_game_objects():
     """Создаёт игровые объекты и размещает их на поле."""
     snake = Snake()
-    apple = Apple()
-    rock = Rock()
+    rock = Rock(snake.positions)
 
-    apple.randomize_position(
+    apple = Apple(
         snake.positions + [rock.position]
     )
 
