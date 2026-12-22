@@ -83,9 +83,13 @@ class GameObject:
 class Apple(GameObject):
     """Класс яблока."""
 
-    def __init__(self, occupied_positions):
+    def __init__(self, occupied_positions=None):
         """Создаёт яблоко в свободной ячейке."""
         super().__init__(body_color=APPLE_COLOR)
+
+        if occupied_positions is None:
+            occupied_positions = []
+
         self.randomize_position(occupied_positions)
 
     def randomize_position(self, occupied_positions):
@@ -109,9 +113,13 @@ class Apple(GameObject):
 class Rock(GameObject):
     """Класс препятствия в виде камня."""
 
-    def __init__(self, occupied_positions):
+    def __init__(self, occupied_positions=None):
         """Создаёт камень в свободной ячейке."""
         super().__init__(body_color=ROCK_COLOR)
+
+        if occupied_positions is None:
+            occupied_positions = []
+
         self.randomize_position(occupied_positions)
 
     def randomize_position(self, occupied_positions):
